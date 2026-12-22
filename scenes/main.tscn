@@ -1,1 +1,768 @@
+[gd_scene load_steps=37 format=3 uid="uid://lagunasurfmain"]
 
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Shader" path="res://shaders/ocean.gdshader" id="2_ocean"]
+[ext_resource type="Script" path="res://scripts/player_boat.gd" id="3_boat"]
+[ext_resource type="AudioStream" path="res://assets/boat_loop.ogg" id="4_audio"]
+[ext_resource type="Script" path="res://scripts/virtual_joystick.gd" id="5_joy"]
+[ext_resource type="AudioStream" path="res://assets/sfx/boost.wav" id="6_boost"]
+[ext_resource type="AudioStream" path="res://assets/sfx/jump.wav" id="7_jump"]
+[ext_resource type="AudioStream" path="res://assets/sfx/stunt.wav" id="8_stunt"]
+[ext_resource type="AudioStream" path="res://assets/sfx/pickup.wav" id="9_pickup"]
+[ext_resource type="AudioStream" path="res://assets/sfx/hit.wav" id="10_hit"]
+[ext_resource type="AudioStream" path="res://assets/sfx/finish.wav" id="11_finish"]
+[ext_resource type="AudioStream" path="res://assets/sfx/countdown.wav" id="12_countdown"]
+[ext_resource type="AudioStream" path="res://assets/sfx/engine_start.wav" id="13_eng_start"]
+[ext_resource type="AudioStream" path="res://assets/sfx/engine_loop.wav" id="14_eng_loop"]
+[ext_resource type="Script" path="res://scripts/fx_overlay.gd" id="15_fx"]
+[ext_resource type="AudioStream" path="res://assets/sfx/splash_big.wav" id="16_splash"]
+[ext_resource type="AudioStream" path="res://assets/sfx/hull_slap.wav" id="17_slap"]
+[ext_resource type="AudioStream" path="res://assets/sfx/air_whoosh.wav" id="18_whoosh"]
+[ext_resource type="AudioStream" path="res://assets/sfx/ui_click.wav" id="19_click"]
+[ext_resource type="AudioStream" path="res://assets/sfx/race_bgm.ogg" id="20_bgm"]
+[ext_resource type="AudioStream" path="res://assets/sfx/menu_bgm.ogg" id="21_menu_bgm"]
+[ext_resource type="Texture2D" path="res://assets/textures/water_normal.png" id="wnorm_21"]
+[ext_resource type="FontFile" path="res://assets/fonts/motorsport_bold.ttf" id="22_font"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_play.png" id="23_iplay"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_settings.png" id="24_iset"]
+[ext_resource type="Texture2D" path="res://assets/ui/logo_laguna_surf.png" id="25_logo"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_play_white.png" id="26_iplayw"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_power.png" id="27_ipower"]
+[ext_resource type="Texture2D" path="res://assets/ui/btn_play_fade.png" id="28_bfade"]
+[ext_resource type="Texture2D" path="res://assets/ui/btn_dark_fade.png" id="29_dfade"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_online.png" id="30_ionline"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMat_1"]
+sky_top_color = Color(0.14, 0.36, 0.68, 1)
+sky_horizon_color = Color(0.56, 0.74, 0.9, 1)
+ground_bottom_color = Color(0.045, 0.145, 0.255, 1)
+ground_horizon_color = Color(0.46, 0.64, 0.8, 1)
+sun_angle_max = 22.0
+
+[sub_resource type="Sky" id="Sky_1"]
+sky_material = SubResource("SkyMat_1")
+
+[sub_resource type="Environment" id="Env_1"]
+background_mode = 2
+sky = SubResource("Sky_1")
+ambient_light_source = 3
+ambient_light_energy = 0.68
+tonemap_mode = 2
+tonemap_exposure = 1.0
+fog_enabled = true
+fog_light_color = Color(0.46, 0.64, 0.8, 1)
+fog_density = 0.0022
+
+[sub_resource type="ShaderMaterial" id="OceanMat_1"]
+shader = ExtResource("2_ocean")
+shader_parameter/normal_map = ExtResource("wnorm_21")
+
+[sub_resource type="PlaneMesh" id="OceanMesh_1"]
+size = Vector2(380, 460)
+subdivide_width = 96
+subdivide_depth = 108
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_main")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_1")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.92, -0.24, 0.31, 0, 0.79, 0.61, -0.39, -0.56, 0.73, 0, 42, 0)
+light_color = Color(1, 0.94, 0.82, 1)
+light_energy = 1.25
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.95, 0.31, 0, -0.31, 0.95, 0, 4.7, 9.4)
+fov = 58.0
+far = 650.0
+
+[node name="Ocean" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -180)
+mesh = SubResource("OceanMesh_1")
+material_override = SubResource("OceanMat_1")
+
+[node name="PlayerBoat" type="Node3D" parent="."]
+script = ExtResource("3_boat")
+
+[node name="BoatAudio" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4_audio")
+autoplay = true
+
+[node name="SfxBoost" type="AudioStreamPlayer" parent="."]
+volume_db = -11.0
+stream = ExtResource("6_boost")
+
+[node name="SfxJump" type="AudioStreamPlayer" parent="."]
+volume_db = -11.0
+stream = ExtResource("7_jump")
+
+[node name="SfxStunt" type="AudioStreamPlayer" parent="."]
+volume_db = -11.0
+stream = ExtResource("8_stunt")
+
+[node name="SfxPickup" type="AudioStreamPlayer" parent="."]
+volume_db = -11.0
+stream = ExtResource("9_pickup")
+
+[node name="SfxHit" type="AudioStreamPlayer" parent="."]
+volume_db = -11.0
+stream = ExtResource("10_hit")
+
+[node name="SfxFinish" type="AudioStreamPlayer" parent="."]
+volume_db = -11.0
+stream = ExtResource("11_finish")
+
+[node name="SfxCountdown" type="AudioStreamPlayer" parent="."]
+volume_db = -2.0
+stream = ExtResource("12_countdown")
+
+[node name="SfxEngineStart" type="AudioStreamPlayer" parent="."]
+volume_db = -3.0
+stream = ExtResource("13_eng_start")
+
+[node name="EngineAudio" type="AudioStreamPlayer" parent="."]
+volume_db = -18.0
+stream = ExtResource("14_eng_loop")
+
+[node name="RivalAudio" type="AudioStreamPlayer" parent="."]
+volume_db = -36.0
+stream = ExtResource("14_eng_loop")
+
+[node name="SfxSplash" type="AudioStreamPlayer" parent="."]
+volume_db = -6.0
+stream = ExtResource("16_splash")
+
+[node name="SfxHullSlap" type="AudioStreamPlayer" parent="."]
+volume_db = -12.0
+stream = ExtResource("17_slap")
+
+[node name="AirWhooshAudio" type="AudioStreamPlayer" parent="."]
+volume_db = -34.0
+stream = ExtResource("18_whoosh")
+
+[node name="SfxUiClick" type="AudioStreamPlayer" parent="."]
+volume_db = -8.0
+stream = ExtResource("19_click")
+
+[node name="BgmAudio" type="AudioStreamPlayer" parent="."]
+volume_db = -16.0
+stream = ExtResource("20_bgm")
+
+[node name="MenuBgmAudio" type="AudioStreamPlayer" parent="."]
+volume_db = -60.0
+stream = ExtResource("21_menu_bgm")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="FxOverlay" type="Control" parent="HUD"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("15_fx")
+
+[node name="TopLeft" type="PanelContainer" parent="HUD"]
+offset_left = 18.0
+offset_top = 14.0
+offset_right = 198.0
+offset_bottom = 68.0
+
+[node name="VBox" type="VBoxContainer" parent="HUD/TopLeft"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="PosLabel" type="Label" parent="HUD/TopLeft/VBox"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("22_font")
+theme_override_colors/font_color = Color(1, 0.84, 0.32, 1)
+theme_override_font_sizes/font_size = 20
+text = "POS 16 / 16"
+
+[node name="SpeedLabel" type="Label" parent="HUD/TopLeft/VBox"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("22_font")
+theme_override_colors/font_color = Color(0.38, 0.88, 1, 1)
+theme_override_font_sizes/font_size = 13
+text = "0 km/h"
+
+[node name="TopCenter" type="PanelContainer" parent="HUD"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -180.0
+offset_top = 14.0
+offset_right = 180.0
+offset_bottom = 68.0
+
+[node name="VBox" type="VBoxContainer" parent="HUD/TopCenter"]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="ZoneLabel" type="Label" parent="HUD/TopCenter/VBox"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("22_font")
+theme_override_colors/font_color = Color(0.95, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "ARENA HEAT"
+horizontal_alignment = 1
+
+[node name="ProgressBar" type="ProgressBar" parent="HUD/TopCenter/VBox"]
+custom_minimum_size = Vector2(316, 8)
+layout_mode = 2
+max_value = 100.0
+show_percentage = false
+
+[node name="DistLabel" type="Label" parent="HUD/TopCenter/VBox"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("22_font")
+theme_override_colors/font_color = Color(0.62, 0.84, 0.96, 1)
+theme_override_font_sizes/font_size = 11
+text = "3600 m"
+horizontal_alignment = 1
+
+[node name="TopRight" type="PanelContainer" parent="HUD"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -238.0
+offset_top = 14.0
+offset_right = -72.0
+offset_bottom = 68.0
+
+[node name="VBox" type="VBoxContainer" parent="HUD/TopRight"]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="TimeLabel" type="Label" parent="HUD/TopRight/VBox"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("22_font")
+theme_override_colors/font_color = Color(0.98, 0.99, 1, 1)
+theme_override_font_sizes/font_size = 19
+text = "00:00.0"
+horizontal_alignment = 2
+
+[node name="BestLabel" type="Label" parent="HUD/TopRight/VBox"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("22_font")
+theme_override_colors/font_color = Color(1, 0.84, 0.32, 0.95)
+theme_override_font_sizes/font_size = 11
+text = "BEST 0"
+horizontal_alignment = 2
+
+[node name="InGameBtns" type="HBoxContainer" parent="HUD"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -62.0
+offset_top = 19.0
+offset_right = -18.0
+offset_bottom = 63.0
+theme_override_constants/separation = 6
+
+[node name="GearBtn" type="Button" parent="HUD/InGameBtns"]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+icon = ExtResource("24_iset")
+icon_alignment = 1
+expand_icon = true
+
+[node name="StatusLabel" type="Label" parent="HUD"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -280.0
+offset_top = 104.0
+offset_right = 280.0
+offset_bottom = 154.0
+theme_override_fonts/font = ExtResource("22_font")
+theme_override_colors/font_color = Color(1, 0.94, 0.72, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.80)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 36
+horizontal_alignment = 1
+
+[node name="Joystick" type="Control" parent="HUD"]
+custom_minimum_size = Vector2(150, 150)
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 26.0
+offset_top = -172.0
+offset_right = 176.0
+offset_bottom = -22.0
+script = ExtResource("5_joy")
+
+[node name="BoostBar" type="ProgressBar" parent="HUD"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -244.0
+offset_top = -108.0
+offset_right = -26.0
+offset_bottom = -96.0
+max_value = 100.0
+value = 60.0
+show_percentage = false
+
+[node name="BoostBtn" type="Button" parent="HUD"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -244.0
+offset_top = -84.0
+offset_right = -138.0
+offset_bottom = -22.0
+theme_override_fonts/font = ExtResource("22_font")
+theme_override_font_sizes/font_size = 17
+text = "BOOST"
+
+[node name="StuntBtn" type="Button" parent="HUD"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -126.0
+offset_top = -84.0
+offset_right = -26.0
+offset_bottom = -22.0
+theme_override_fonts/font = ExtResource("22_font")
+theme_override_font_sizes/font_size = 17
+text = "FLIP"
+
+[node name="StartPanel" type="Control" parent="HUD"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Scrim" type="TextureRect" parent="HUD/StartPanel"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Logo" type="TextureRect" parent="HUD/StartPanel"]
+anchors_preset = 0
+offset_left = 42.0
+offset_top = 42.0
+offset_right = 618.0
+offset_bottom = 234.0
+mouse_filter = 2
+texture = ExtResource("25_logo")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="MenuStack" type="VBoxContainer" parent="HUD/StartPanel"]
+anchors_preset = 0
+offset_left = 68.0
+offset_top = 246.0
+offset_right = 478.0
+offset_bottom = 528.0
+theme_override_constants/separation = 8
+
+[node name="StartBtn" type="Button" parent="HUD/StartPanel/MenuStack"]
+custom_minimum_size = Vector2(390, 60)
+layout_mode = 2
+theme_override_constants/h_separation = 18
+theme_override_fonts/font = ExtResource("22_font")
+theme_override_font_sizes/font_size = 24
+text = "PLAY"
+icon = ExtResource("26_iplayw")
+alignment = 0
+expand_icon = true
+
+[node name="MultiBtn" type="Button" parent="HUD/StartPanel/MenuStack"]
+custom_minimum_size = Vector2(350, 56)
+layout_mode = 2
+theme_override_constants/h_separation = 18
+theme_override_fonts/font = ExtResource("22_font")
+theme_override_font_sizes/font_size = 20
+text = "ONLINE RACE"
+icon = ExtResource("30_ionline")
+alignment = 0
+expand_icon = true
+
+[node name="SettingsBtn" type="Button" parent="HUD/StartPanel/MenuStack"]
+custom_minimum_size = Vector2(350, 56)
+layout_mode = 2
+theme_override_constants/h_separation = 18
+theme_override_fonts/font = ExtResource("22_font")
+theme_override_font_sizes/font_size = 20
+text = "SETTINGS"
+icon = ExtResource("24_iset")
+alignment = 0
+expand_icon = true
+
+[node name="QuitMenuBtn" type="Button" parent="HUD/StartPanel/MenuStack"]
+custom_minimum_size = Vector2(350, 56)
+layout_mode = 2
+theme_override_constants/h_separation = 18
+theme_override_fonts/font = ExtResource("22_font")
+theme_override_font_sizes/font_size = 20
+text = "QUIT"
+icon = ExtResource("27_ipower")
+alignment = 0
+expand_icon = true
+
+[node name="BottomDivider" type="ColorRect" parent="HUD/StartPanel"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 68.0
+offset_top = -60.0
+offset_right = -68.0
+offset_bottom = -59.0
+color = Color(1, 1, 1, 0.20)
+
+[node name="MenuBestLabel" type="Label" parent="HUD/StartPanel"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 68.0
+offset_top = -48.0
+offset_right = 520.0
+offset_bottom = -20.0
+theme_override_fonts/font = ExtResource("22_font")
+theme_override_colors/font_color = Color(0.90, 0.95, 1.0, 0.92)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.72)
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 13
+text = "BEST SCORE  •  0"
+
+[node name="MenuMetaLabel" type="Label" parent="HUD/StartPanel"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -460.0
+offset_top = -48.0
+offset_right = -68.0
+offset_bottom = -20.0
+theme_override_fonts/font = ExtResource("22_font")
+theme_override_colors/font_color = Color(0.62, 0.86, 1.0, 0.88)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.72)
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 12
+text = "ARENA HEAT"
+horizontal_alignment = 2
+
+[node name="SettingsPanel" type="CenterContainer" parent="HUD"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Panel" type="PanelContainer" parent="HUD/SettingsPanel"]
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="HUD/SettingsPanel/Panel"]
+custom_minimum_size = Vector2(396, 0)
+layout_mode = 2
+theme_override_constants/separation = 11
+
+[node name="SettingsTitle" type="Label" parent="HUD/SettingsPanel/Panel/VBox"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("22_font")
+theme_override_colors/font_color = Color(0.32, 0.86, 1, 1)
+theme_override_font_sizes/font_size = 24
+text = "SETTINGS"
+horizontal_alignment = 1
+
+[node name="ToggleRow" type="HBoxContainer" parent="HUD/SettingsPanel/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="QualityCol" type="VBoxContainer" parent="HUD/SettingsPanel/Panel/VBox/ToggleRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="QualityLabel" type="Label" parent="HUD/SettingsPanel/Panel/VBox/ToggleRow/QualityCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.90, 0.96, 1)
+theme_override_font_sizes/font_size = 12
+text = "GRAPHICS"
+
+[node name="QualityBtn" type="Button" parent="HUD/SettingsPanel/Panel/VBox/ToggleRow/QualityCol"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("22_font")
+theme_override_font_sizes/font_size = 14
+text = "HIGH"
+
+[node name="ShakeCol" type="VBoxContainer" parent="HUD/SettingsPanel/Panel/VBox/ToggleRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="ShakeLabel" type="Label" parent="HUD/SettingsPanel/Panel/VBox/ToggleRow/ShakeCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.90, 0.96, 1)
+theme_override_font_sizes/font_size = 12
+text = "CAMERA SHAKE"
+
+[node name="CamShakeBtn" type="Button" parent="HUD/SettingsPanel/Panel/VBox/ToggleRow/ShakeCol"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("22_font")
+theme_override_font_sizes/font_size = 14
+text = "OFF"
+
+[node name="SensLabel" type="Label" parent="HUD/SettingsPanel/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.89, 0.94, 1)
+theme_override_font_sizes/font_size = 13
+text = "Joystick Sensitivity: 1.0x"
+
+[node name="SensSlider" type="HSlider" parent="HUD/SettingsPanel/Panel/VBox"]
+layout_mode = 2
+min_value = 0.6
+max_value = 1.6
+step = 0.1
+value = 1.0
+
+[node name="SfxLabel" type="Label" parent="HUD/SettingsPanel/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.89, 0.94, 1)
+theme_override_font_sizes/font_size = 13
+text = "SFX & Engine Volume: 85%"
+
+[node name="SfxSlider" type="HSlider" parent="HUD/SettingsPanel/Panel/VBox"]
+layout_mode = 2
+min_value = 0.0
+max_value = 1.0
+step = 0.05
+value = 0.85
+
+[node name="BgmLabel" type="Label" parent="HUD/SettingsPanel/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.89, 0.94, 1)
+theme_override_font_sizes/font_size = 13
+text = "Music Volume: 55%"
+
+[node name="BgmSlider" type="HSlider" parent="HUD/SettingsPanel/Panel/VBox"]
+layout_mode = 2
+min_value = 0.0
+max_value = 1.0
+step = 0.05
+value = 0.55
+
+[node name="PauseActions" type="VBoxContainer" parent="HUD/SettingsPanel/Panel/VBox"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ResumeBtn" type="Button" parent="HUD/SettingsPanel/Panel/VBox/PauseActions"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("22_font")
+theme_override_font_sizes/font_size = 16
+text = "RESUME RACE"
+
+[node name="PauseBottomRow" type="HBoxContainer" parent="HUD/SettingsPanel/Panel/VBox/PauseActions"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="RestartBtn" type="Button" parent="HUD/SettingsPanel/Panel/VBox/PauseActions/PauseBottomRow"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("22_font")
+theme_override_font_sizes/font_size = 14
+text = "RESTART"
+
+[node name="MainMenuBtn" type="Button" parent="HUD/SettingsPanel/Panel/VBox/PauseActions/PauseBottomRow"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("22_font")
+theme_override_font_sizes/font_size = 14
+text = "MAIN MENU"
+
+[node name="CloseSettingsBtn" type="Button" parent="HUD/SettingsPanel/Panel/VBox"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("22_font")
+theme_override_font_sizes/font_size = 16
+text = "DONE"
+
+[node name="MultiplayerPanel" type="CenterContainer" parent="HUD"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Panel" type="PanelContainer" parent="HUD/MultiplayerPanel"]
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="HUD/MultiplayerPanel/Panel"]
+custom_minimum_size = Vector2(430, 0)
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="MpTitle" type="Label" parent="HUD/MultiplayerPanel/Panel/VBox"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("22_font")
+theme_override_colors/font_color = Color(0.32, 0.86, 1, 1)
+theme_override_font_sizes/font_size = 24
+text = "ONLINE RACE"
+horizontal_alignment = 1
+
+[node name="MpStatus" type="Label" parent="HUD/MultiplayerPanel/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.92, 0.98, 0.92)
+theme_override_font_sizes/font_size = 13
+text = "Create or join a lobby"
+horizontal_alignment = 1
+
+[node name="NameInput" type="LineEdit" parent="HUD/MultiplayerPanel/Panel/VBox"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+placeholder_text = "Driver name"
+max_length = 14
+
+[node name="RoomRow" type="HBoxContainer" parent="HUD/MultiplayerPanel/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="RoomInput" type="LineEdit" parent="HUD/MultiplayerPanel/Panel/VBox/RoomRow"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Lobby code"
+max_length = 8
+
+[node name="MpCreateBtn" type="Button" parent="HUD/MultiplayerPanel/Panel/VBox/RoomRow"]
+custom_minimum_size = Vector2(106, 40)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("22_font")
+theme_override_font_sizes/font_size = 14
+text = "CREATE"
+
+[node name="MpJoinBtn" type="Button" parent="HUD/MultiplayerPanel/Panel/VBox/RoomRow"]
+custom_minimum_size = Vector2(92, 40)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("22_font")
+theme_override_font_sizes/font_size = 14
+text = "JOIN"
+
+[node name="MpCodeLabel" type="Label" parent="HUD/MultiplayerPanel/Panel/VBox"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("22_font")
+theme_override_colors/font_color = Color(1, 0.84, 0.32, 1)
+theme_override_font_sizes/font_size = 20
+text = "CODE  —"
+horizontal_alignment = 1
+
+[node name="MpPlayersLabel" type="Label" parent="HUD/MultiplayerPanel/Panel/VBox"]
+custom_minimum_size = Vector2(0, 74)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.94, 1, 0.92)
+theme_override_font_sizes/font_size = 13
+text = "Waiting for players"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MpBtnRow" type="HBoxContainer" parent="HUD/MultiplayerPanel/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="MpStartBtn" type="Button" parent="HUD/MultiplayerPanel/Panel/VBox/MpBtnRow"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+disabled = true
+theme_override_fonts/font = ExtResource("22_font")
+theme_override_font_sizes/font_size = 15
+text = "START RACE"
+
+[node name="MpLeaveBtn" type="Button" parent="HUD/MultiplayerPanel/Panel/VBox/MpBtnRow"]
+custom_minimum_size = Vector2(124, 44)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("22_font")
+theme_override_font_sizes/font_size = 15
+text = "BACK"
+
+[node name="EndPanel" type="CenterContainer" parent="HUD"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Panel" type="PanelContainer" parent="HUD/EndPanel"]
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="HUD/EndPanel/Panel"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="EndTitle" type="Label" parent="HUD/EndPanel/Panel/VBox"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("22_font")
+theme_override_colors/font_color = Color(0.98, 0.82, 0.30, 1)
+theme_override_font_sizes/font_size = 32
+text = "FINISH! P1 / 16"
+horizontal_alignment = 1
+
+[node name="EndStats" type="Label" parent="HUD/EndPanel/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.95, 0.98, 1)
+theme_override_font_sizes/font_size = 16
+text = "Position: 1 / 16"
+horizontal_alignment = 1
+
+[node name="EndBtnRow" type="HBoxContainer" parent="HUD/EndPanel/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="RetryBtn" type="Button" parent="HUD/EndPanel/Panel/VBox/EndBtnRow"]
+custom_minimum_size = Vector2(180, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("22_font")
+theme_override_font_sizes/font_size = 16
+text = "RACE AGAIN"
+
+[node name="EndMenuBtn" type="Button" parent="HUD/EndPanel/Panel/VBox/EndBtnRow"]
+custom_minimum_size = Vector2(140, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("22_font")
+theme_override_font_sizes/font_size = 15
+text = "MAIN MENU"
+
+[connection signal="pressed" from="HUD/BoostBtn" to="." method="_on_boost_pressed"]
+[connection signal="pressed" from="HUD/StuntBtn" to="." method="_on_stunt_pressed"]
+[connection signal="pressed" from="HUD/InGameBtns/GearBtn" to="." method="_on_ingame_gear_pressed"]
+[connection signal="pressed" from="HUD/StartPanel/MenuStack/StartBtn" to="." method="_on_start_button_pressed"]
+[connection signal="pressed" from="HUD/StartPanel/MenuStack/SettingsBtn" to="." method="_on_settings_pressed"]
+[connection signal="pressed" from="HUD/StartPanel/MenuStack/QuitMenuBtn" to="." method="_on_quit_app_pressed"]
+[connection signal="pressed" from="HUD/SettingsPanel/Panel/VBox/ToggleRow/QualityCol/QualityBtn" to="." method="_on_quality_pressed"]
+[connection signal="pressed" from="HUD/SettingsPanel/Panel/VBox/ToggleRow/ShakeCol/CamShakeBtn" to="." method="_on_cam_shake_pressed"]
+[connection signal="value_changed" from="HUD/SettingsPanel/Panel/VBox/SensSlider" to="." method="_on_sens_changed"]
+[connection signal="value_changed" from="HUD/SettingsPanel/Panel/VBox/SfxSlider" to="." method="_on_sfx_vol_changed"]
+[connection signal="value_changed" from="HUD/SettingsPanel/Panel/VBox/BgmSlider" to="." method="_on_bgm_vol_changed"]
+[connection signal="pressed" from="HUD/SettingsPanel/Panel/VBox/PauseActions/ResumeBtn" to="." method="_on_resume_pressed"]
+[connection signal="pressed" from="HUD/SettingsPanel/Panel/VBox/PauseActions/PauseBottomRow/RestartBtn" to="." method="_on_start_button_pressed"]
+[connection signal="pressed" from="HUD/SettingsPanel/Panel/VBox/PauseActions/PauseBottomRow/MainMenuBtn" to="." method="_on_quit_to_menu_pressed"]
+[connection signal="pressed" from="HUD/SettingsPanel/Panel/VBox/CloseSettingsBtn" to="." method="_on_close_settings_pressed"]
+[connection signal="pressed" from="HUD/EndPanel/Panel/VBox/EndBtnRow/RetryBtn" to="." method="_on_start_button_pressed"]
+[connection signal="pressed" from="HUD/EndPanel/Panel/VBox/EndBtnRow/EndMenuBtn" to="." method="_on_quit_to_menu_pressed"]
+
+[connection signal="pressed" from="HUD/StartPanel/MenuStack/MultiBtn" to="." method="_on_multiplayer_pressed"]
+[connection signal="pressed" from="HUD/MultiplayerPanel/Panel/VBox/RoomRow/MpCreateBtn" to="." method="_on_mp_create_pressed"]
+[connection signal="pressed" from="HUD/MultiplayerPanel/Panel/VBox/RoomRow/MpJoinBtn" to="." method="_on_mp_join_pressed"]
+[connection signal="pressed" from="HUD/MultiplayerPanel/Panel/VBox/MpBtnRow/MpStartBtn" to="." method="_on_mp_start_pressed"]
+[connection signal="pressed" from="HUD/MultiplayerPanel/Panel/VBox/MpBtnRow/MpLeaveBtn" to="." method="_on_mp_leave_pressed"]
